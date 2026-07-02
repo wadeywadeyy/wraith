@@ -15,20 +15,37 @@ bot = commands.Bot(command_prefix='!', intents=intents)
 async def on_ready():
     print(f'{bot.user} has connected to Discord!')
     print(f'Bot is ready to use!')
-
-@bot.command(name='dm', help='Send a DM message')
-async def send_dm(ctx, *, message):
-    """Send a DM message to yourself"""
     try:
-        await ctx.author.send(message)
-        await ctx.send("✅ DM sent!")
+        synced = await bot.tree.sync()
+        print(f'Synced {len(synced)} command(s)')
     except Exception as e:
-        await ctx.send(f"❌ Error: {e}")
+        print(e)
 
-@bot.command(name='ping', help='Check bot latency')
-async def ping(ctx):
+# Slash command: /hello
+@bot.tree.command(name="hello", description="Say hello to the bot")
+async def hello(interaction: discord.Interaction):
+    """Say hello to the bot"""
+    await interaction.response.send_message(f"👋 Hello {interaction.user.name}!")
+
+# Slash command: /ping
+@bot.tree.command(name="ping", description="Check bot latency")
+async def ping(interaction: discord.Interaction):
     """Check bot's ping/latency"""
-    await ctx.send(f'🏓 Pong! {round(bot.latency * 1000)}ms')
+    await interaction.response.send_message(f"🏓 Pong! {round(bot.latency * 1000)}ms")
+
+# Slash command: /info
+@bot.tree.command(name="info", description="Get bot information")
+async def info(interaction: discord.Interaction):
+    """Get information about the bot"""
+    embed = discord.Embed(
+        title="🤖 Wraith Bot Info",
+        description="A powerful Discord bot for your server",
+        color=discord.Color.purple()
+    )
+    embed.add_field(name="Bot Name", value=interaction.client.user.name, inline=False)
+    embed.add_field(name="Prefix", value="/ (Slash Commands)", inline=False)
+    embed.add_field(name="Available Commands", value="/hello, /ping, /info", inline=False)
+    await interaction.response.send_message(embed=embed)
 
 if __name__ == '__main__':
     token = os.getenv('DISCORD_TOKEN')
